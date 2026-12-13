@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find the Logo - College Game</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: var(--primary-color);
+            color: white;
+            margin-bottom: 20px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .logo-image-container {
+            width: 100%;
+            background: #eee;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-image-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid var(--accent-color);
+            background: white;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .option-btn.selected {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+
+        .admin-link a {
+            color: #7f8c8d;
+            text-decoration: none;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 480px) {
+            .container { padding: 10px; }
+            .option-btn { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Find the Logo</h1>
+    <p>Identify the original brand logo</p>
+</header>
+
+<div class="container">
+    <!-- Entry View -->
+    <div id="setup-view" class="card">
+        <div class="input-group">
+            <label for="participant-name">Enter Your Full Name</label>
+            <input type="text" id="participant-name" placeholder="e.g. John Doe">
+        </div>
+        <button class="btn-primary" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Game View -->
+    <div id="game-view" class="hidden">
+        <div id="question-container">
+            <!-- Questions will be injected here -->
+        </div>
+        <div style="margin-top: 20px; text-align: center;">
+            <span id="progress-text">Question 1 of 10</span>
+        </div>
+    </div>
+
+    <!-- Completion View -->
+    <div id="complete-view" class="card hidden">
+        <h2 style="text-align: center; color: #27ae60;">Submission Successful!</h2>
+        <p style="text-align: center;">Your answers have been recorded. Thank you for participating in Find the Logo.</p>
+    </div>
+
+    <!-- Organiser Dashboard (Hidden by default) -->
+    <div id="admin-login-view" class="card hidden">
+        <h2>Organiser Login</h2>
+        <div class="input-group">
+            <label for="admin-pin">Enter the Pin</label>
+            <input type="password" id="admin-pin">
+        </div>
+        <button class="btn-primary" onclick="checkPin()">Access Dashboard</button>
+        <button class="btn-primary" style="background:#95a5a6; margin-top:5px;" onclick="location.reload()">Back</button>
+    </div>
+
+    <div id="admin-dashboard-view" class="card hidden">
+        <h2>Organiser Dashboard</h2>
+        <div id="stats-summary" style="margin-bottom: 20px; font-weight: bold;"></div>
+        <div style="overflow-x: auto;">
+            <table id="results-table" style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                <thead>
+                    <tr style="background: #eee;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">Name</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Score</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">Details</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-link">
+        <a href="#" onclick="showAdminLogin()">Organiser Dashboard</a>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PIN = "1234"; // Change this value to set the organiser login PIN.
+    // Edit this list to change a question, its image, or the correct option.
+    const questions = [
+        { brand: "SRCAS", image: "srcaslogo.jpeg", correctAnswer: "A" },
+        { brand: "Mastercard", image: "mastercard.jpeg", correctAnswer: "A" },
+        { brand: "Google", image: "google.jpeg", correctAnswer: "A" },
+        { brand: "Microsoft", image: "microsoft.jpeg", correctAnswer: "A" },
+        { brand: "Netflix", image: "netflix.jpeg", correctAnswer: "B" },
+        { brand: "Spotify", image: "spotify.jpeg", correctAnswer: "C" },
+        { brand: "Adidas", image: "adidas.jpeg", correctAnswer: "D" },
+        { brand: "Nike", image: "nike.jpeg", correctAnswer: "C" },
+        { brand: "Pepsi", image: "pepsi.jpeg", correctAnswer: "B" },
+        { brand: "BMW", image: "bmw.jpeg", correctAnswer: "D" }
+    ];
+
+    let currentQuestion = 0;
+    let participantName = "";
+    let answers = [];
+    let allSubmissions = []; // Simulated database for this demo
+
+    function startGame() {
+        participantName = document.getElementById('participant-name').value;
+        if (!participantName) {
+            alert("Please enter your name");
+            return;
+        }
+        document.getElementById('setup-view').classList.add('hidden');
+        document.getElementById('game-view').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('question-container');
+        const question = questions[currentQuestion];
+        
+        container.innerHTML = `
+            <div class="card question-card active">
+                <h3>Question ${currentQuestion + 1}: ${question.brand}</h3>
+                <div class="logo-image-container">
+                    <img src="${question.image}" alt="${question.brand} logo options">
+                </div>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="selectOption('A')">A</button>
+                    <button class="option-btn" onclick="selectOption('B')">B</button>
+                    <button class="option-btn" onclick="selectOption('C')">C</button>
+                    <button class="option-btn" onclick="selectOption('D')">D</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('progress-text').innerText = `Question ${currentQuestion + 1} of ${questions.length}`;
+    }
+
+    function selectOption(choice) {
+        answers.push(choice);
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        } else {
+            submitAnswers();
+        }
+    }
+
+    function submitAnswers() {
+        // Logic to push to Google Sheets via google.script.run would go here
+        const submission = {
+            name: participantName,
+            timestamp: new Date().toLocaleString(),
+            responses: [...answers],
+            score: answers.reduce((total, choice, index) => {
+                return total + (choice === questions[index].correctAnswer ? 1 : 0);
+            }, 0)
+        };
+        
+        // Simulating the save for this UI demonstration
+        allSubmissions.push(submission);
+        
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('complete-view').classList.remove('hidden');
+        console.log("Answers Submitted:", submission);
+    }
+
+    function showAdminLogin() {
+        document.getElementById('setup-view').classList.add('hidden');
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('complete-view').classList.add('hidden');
+        document.getElementById('admin-login-view').classList.remove('hidden');
+    }
+
+    function checkPin() {
+        const pin = document.getElementById('admin-pin').value;
+        if (pin === ADMIN_PIN) {
+            document.getElementById('admin-login-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.remove('hidden');
+            loadDashboard();
+        } else {
+            alert("Incorrect PIN");
+        }
+    }
+
+    function loadDashboard() {
+        const body = document.getElementById('results-body');
+        const stats = document.getElementById('stats-summary');
+        
+        body.innerHTML = '';
+        stats.innerText = `Total Participants: ${allSubmissions.length}`;
+
+        allSubmissions.forEach(sub => {
+            const row = `<tr>
+                <td style="padding: 8px; border: 1px solid #ddd;">${sub.name}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">${sub.score} / ${questions.length}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">${sub.responses.join(', ')}</td>
+            </tr>`;
+            body.innerHTML += row;
+        });
+    }
+</script>
+</body>
+</html>
